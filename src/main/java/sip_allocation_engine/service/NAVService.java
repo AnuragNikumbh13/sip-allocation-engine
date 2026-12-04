@@ -1,3 +1,4 @@
+
 package sip_allocation_engine.service;
 
 import org.springframework.stereotype.Service;
@@ -9,6 +10,8 @@ import sip_allocation_engine.exception.FundNotFoundException;
 import sip_allocation_engine.exception.NAVAlreadyExistsException;
 import sip_allocation_engine.repository.FundNAVRepository;
 import sip_allocation_engine.repository.FundRepository;
+
+import java.math.BigDecimal;
 
 @Service
 public class NAVService {
@@ -23,6 +26,13 @@ public class NAVService {
     }
 
     public NAVResponseDTO createNAV(NAVRequestDTO request) {
+
+        // Validate NAV price before database operations
+        if (request.getNavPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "NAV price must be greater than zero"
+            );
+        }
 
         Fund fund = fundRepository.findBySymbol(request.getFundSymbol())
                 .orElseThrow(() ->

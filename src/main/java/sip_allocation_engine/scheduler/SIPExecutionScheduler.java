@@ -31,7 +31,7 @@ public class SIPExecutionScheduler {
         this.allocationRecordRepository = allocationRecordRepository;
     }
 
-    @Scheduled(cron = "0 0 9 * * *")
+    @Scheduled(cron = "0 * * * * *")
     public void executeSIPs() {
 
         System.out.println("===== SIP SCHEDULER STARTED =====");
@@ -73,6 +73,10 @@ public class SIPExecutionScheduler {
             System.out.println("NAV: " + fundNAV);
 
             if (fundNAV == null) {
+                continue;
+            }
+
+            if (fundNAV.getNavPrice().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
 
