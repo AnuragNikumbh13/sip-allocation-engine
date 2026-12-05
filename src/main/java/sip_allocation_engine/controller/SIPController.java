@@ -22,7 +22,7 @@ public class SIPController {
         return investorSIPService.CreateSip(request);
     }
 
-    @GetMapping("/user")
+    @GetMapping()
     public List<SIPResponseDTO> getAllSIPs() {
         return investorSIPService.getAllSIPs();
     }
