@@ -4,27 +4,34 @@ A Spring Boot backend system that manages mutual funds, daily NAV records, inves
 
 The project demonstrates backend engineering concepts relevant to FinTech systems, including financial calculations, scheduled processing, database integrity, REST API development, automated testing, containerization, and performance analysis.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white" alt="Java 21"/>
-  <img src="https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot"/>
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"/>
-  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white" alt="Docker"/>
-  <img src="https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven&logoColor=white" alt="Maven"/>
-  <img src="https://img.shields.io/badge/JUnit-Testing-25A162?logo=junit5&logoColor=white" alt="JUnit 5"/>
-  <img src="https://img.shields.io/badge/Apache%20JMeter-Performance-D22128?logo=apachejmeter&logoColor=white" alt="Apache JMeter"/>
-</p>
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=java,spring,postgres,docker,maven,git,github" alt="Technology Stack"/>
-</p>
-
----
 
 ## 🔗 Project Links
 
 - **GitHub Repository:** [SIP Allocation Engine](https://github.com/AnuragNikumbh13/sip-allocation-engine)
 - **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
 - **OpenAPI JSON:** `http://localhost:8080/v3/api-docs`
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Java 21 | Backend programming |
+| Spring Boot | Application framework |
+| Spring Web MVC | REST API development |
+| Spring Data JPA | Data access |
+| Hibernate | ORM |
+| PostgreSQL 17 | Relational database |
+| Maven | Build and dependency management |
+| JUnit 5 | Automated testing |
+| Mockito | Mocking |
+| Springdoc OpenAPI | API documentation |
+| Docker | Containerization |
+| Docker Compose | Container orchestration |
+| Apache JMeter | Performance testing |
+| Git & GitHub | Version control |
 
 ---
 
@@ -659,27 +666,6 @@ OpenAPI JSON:
 
 ---
 
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Java 21 | Backend programming |
-| Spring Boot | Application framework |
-| Spring Web MVC | REST API development |
-| Spring Data JPA | Data access |
-| Hibernate | ORM |
-| PostgreSQL 17 | Relational database |
-| Maven | Build and dependency management |
-| JUnit 5 | Automated testing |
-| Mockito | Mocking |
-| Springdoc OpenAPI | API documentation |
-| Docker | Containerization |
-| Docker Compose | Container orchestration |
-| Apache JMeter | Performance testing |
-| Git & GitHub | Version control |
-
----
-
 ## 🚧 Future Improvements
 
 - Pagination and filtering for collection endpoints
@@ -704,4 +690,3 @@ Java Backend Developer | Spring Boot | FinTech
 
 ---
 
-⭐ If you find this project interesting, feel free to explore the repository!
