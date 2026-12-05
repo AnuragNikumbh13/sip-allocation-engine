@@ -1,6 +1,30 @@
 # Mutual Fund SIP & NAV Allocation Engine
 
-A Spring Boot backend system that manages mutual funds, daily NAV records, investor SIP mandates, automated SIP execution, NAV-based unit allocation, and database-enforced idempotency.
+A Spring Boot backend system that manages mutual funds, daily NAV records, investor SIP mandates, automated SIP execution, and NAV-based unit allocation.
+
+The project demonstrates backend engineering concepts relevant to FinTech systems, including financial precision, scheduled processing, relational data modeling, REST API design, database integrity, automated testing, Docker containerization, and performance analysis.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white" alt="Java 21"/>
+  <img src="https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white" alt="Docker"/>
+  <img src="https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven&logoColor=white" alt="Maven"/>
+  <img src="https://img.shields.io/badge/JUnit-Testing-25A162?logo=junit5&logoColor=white" alt="JUnit 5"/>
+  <img src="https://img.shields.io/badge/Apache%20JMeter-Performance-D22128?logo=apachejmeter&logoColor=white" alt="Apache JMeter"/>
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=java,spring,postgres,docker,maven,git,github" alt="Technology Stack"/>
+</p>
+
+---
+
+## 🔗 Project Links
+
+- **GitHub Repository:** [SIP Allocation Engine](https://github.com/AnuragNikumbh13/sip-allocation-engine)
+- **Swagger UI:** http://localhost:8080/swagger-ui/index.html
+- **OpenAPI Documentation:** http://localhost:8080/v3/api-docs
 
 ---
 
@@ -15,1213 +39,652 @@ A Spring Boot backend system that manages mutual funds, daily NAV records, inves
 - Database-enforced idempotency
 - PostgreSQL persistence
 - Global exception handling
-- REST APIs
-- Functional testing
+- DTO-based REST APIs
+- OpenAPI documentation with Swagger UI
+- Automated testing using JUnit and Mockito
+- Dockerized Spring Boot application
+- Docker Compose orchestration
+- Persistent PostgreSQL storage
 - Apache JMeter performance testing
 - Dataset-scale scalability analysis
 
 ---
 
-## 🏦 Business Workflow
+## 🏗️ Application Architecture
 
-The system models a simplified mutual-fund SIP workflow:
+The application follows a layered Spring Boot architecture.
 
-Fund
-↓
-Daily NAV
-↓
-Investor SIP
-↓
-Scheduled SIP Execution
-↓
-Find Due SIPs
-↓
-Find Today's NAV
-↓
-Calculate Units
-↓
-Idempotency Check
-↓
-Create SIP Allocation Record
-↓
-PostgreSQL
-
----
-
-## 💰 Core Business Formula
-
-For every SIP execution:
-
-`Units Allocated = SIP Amount / NAV`
-
-The calculation uses Java `BigDecimal` with:
-
-- Scale = 4
-- Rounding Mode = `HALF_UP`
-
-### Example
-
-SIP Amount = ₹5,000  
-NAV = ₹247.35
-
-Units = 5000 / 247.35  
-Units = 20.214271...  
-Final Units = 20.2143
-
----
-
-# 🏗️ Architecture
-
-The application follows a layered Spring Boot architecture:
-
-Controller  
-↓  
-Service  
-↓  
-Repository  
-↓  
-PostgreSQL
+```text
+Client
+  |
+  v
+Controller Layer
+  |
+  v
+Service Layer
+  |
+  v
+Repository Layer
+  |
+  v
+PostgreSQL Database
+```
 
 Scheduled SIP processing:
 
-Spring Scheduler  
-↓  
-Find Due SIPs  
-↓  
-Find Today's NAV  
-↓  
-Calculate Units  
-↓  
-Check Idempotency  
-↓  
-Create SIPAllocationRecord  
-↓  
+```text
+Spring Scheduler
+      |
+      v
+Find Due SIPs
+      |
+      v
+Retrieve NAV
+      |
+      v
+Calculate Units
+      |
+      v
+Check Idempotency
+      |
+      v
+Create Allocation Record
+      |
+      v
 PostgreSQL
+```
 
----
+### Domain Model
 
-# 📂 Project Structure
-
-The repository is organized as:
-
-sip-allocation-engine/
-│
-├── reports/
-│   ├── JMeter performance reports
-│   └── Performance test evidence
-│
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   └── resources/
-│   │
-│   └── test/
-│
-├── README.md
-├── pom.xml
-├── .gitignore
-├── mvnw
-└── mvnw.cmd
-
-Java package structure:
-
-sip_allocation_engine
-├── controller
-├── service
-├── scheduler
-├── entity
-├── repository
-├── dto
-├── exception
-└── config
-
----
-
-# 🗃️ Domain Model
-
+```text
 Fund
-│
-├── FundNAV
-│
-└── InvestorSIP
-│
-└── SIPAllocationRecord
+ |
+ +---- FundNAV
+ |
+ +---- InvestorSIP
+          |
+          +---- SIPAllocationRecord
+```
 
-### Fund
+| Entity | Responsibility |
+|---|---|
+| `Fund` | Stores mutual fund information |
+| `FundNAV` | Stores daily NAV records |
+| `InvestorSIP` | Stores investor SIP mandates |
+| `SIPAllocationRecord` | Stores completed SIP allocations |
 
-Represents a mutual fund available in the system.
+### Database Integrity
 
-Contains:
+The application uses PostgreSQL constraints to protect important business rules.
 
-- Fund ID
-- Symbol
-- Name
-- Category
-- Active status
-
-### FundNAV
-
-Stores the daily NAV of a fund.
-
-Contains:
-
-- Fund
-- NAV date
-- NAV price
-
-### InvestorSIP
-
-Represents an investor's recurring SIP mandate.
-
-Contains:
-
-- User ID
-- Fund
-- Monthly SIP amount
-- Deduction day
-- Active status
-- Creation timestamp
-
-### SIPAllocationRecord
-
-Stores the result of a successful SIP allocation.
-
-Contains:
-
-- SIP
-- Allocation date
-- SIP amount
-- NAV used
-- Units allocated
+| Constraint | Purpose |
+|---|---|
+| UNIQUE fund symbol | Prevents duplicate funds |
+| UNIQUE (fund_id, nav_date) | Prevents duplicate NAV records for a fund and date |
+| UNIQUE (sip_id, allocation_date) | Prevents duplicate allocations for a SIP and date |
 
 ---
 
-# 📊 Database Design
+## 💰 SIP Allocation Logic
 
-The application uses PostgreSQL.
+The system calculates mutual fund units using:
 
-Database:
+\[
+\text{Units Allocated} = \frac{\text{SIP Amount}}{\text{NAV}}
+\]
 
-`sip_allocation`
+Financial calculations use Java `BigDecimal` with:
 
-The application uses JPA/Hibernate for persistence.
-
-## Important Constraints
-
-### Fund
-
-The fund symbol is:
-
-- UNIQUE
-- NOT NULL
-
-This prevents duplicate fund symbols.
-
-### Fund NAV
-
-The database enforces:
-
-`UNIQUE(fund_id, nav_date)`
-
-This ensures that a fund cannot have multiple NAV records for the same date.
-
-### SIP Allocation
-
-The database enforces:
-
-`UNIQUE(sip_id, allocation_date)`
-
-This ensures that the same SIP cannot be allocated more than once for the same allocation date.
-
----
-
-# 💵 Financial Calculation
-
-Financial calculations use Java `BigDecimal`.
-
-The allocation calculation is:
-
-`monthlyAmount.divide(navPrice, 4, RoundingMode.HALF_UP)`
-
-### Why BigDecimal?
-
-Financial calculations require deterministic decimal arithmetic.
-
-Using floating-point types such as `double` or `float` can introduce precision issues.
-
-Therefore the project uses:
-
-- `BigDecimal`
-- Scale = 4
-- `RoundingMode.HALF_UP`
-
----
-
-# 🔄 SIP Execution Flow
-
-The scheduled SIP process performs the following steps:
-
-1. Get current date
-2. Determine deduction day
-3. Find active SIPs due today
-4. Check whether allocation already exists
-5. Find today's NAV
-6. Calculate units
-7. Round to 4 decimal places
-8. Create `SIPAllocationRecord`
-9. Persist allocation
-
-If today's NAV is unavailable:
-
-NAV unavailable  
-↓  
-Skip SIP execution
-
----
-
-# 🛡️ Idempotent SIP Processing
-
-SIP execution must not create duplicate allocations for the same SIP and allocation date.
-
-The implementation uses two layers of protection.
-
-## Application-Level Check
-
-Before creating an allocation, the repository checks:
-
-`findBySipAndAllocationDate(sip, today)`
-
-If a record already exists:
-
-Already processed  
-↓  
-Skip
-
-## Database-Level Protection
-
-The database also enforces:
-
-`UNIQUE(sip_id, allocation_date)`
-
-Therefore:
-
-First execution  
-↓  
-SIP + Date  
-↓  
-Allocation created
-
-Second execution  
-↓  
-Same SIP + Same Date  
-↓  
-Already processed  
-↓  
-Skip execution
-
-The database constraint provides an additional integrity guarantee beyond the application-level check.
-
----
-
-# 🌐 REST API
-
-The application exposes 7 HTTP endpoints.
-
-## GET Endpoints
-
-### 1. Get All Funds
-
-`GET /api/v1/funds`
-
-Returns all funds.
-
----
-
-### 2. Get Fund by Symbol
-
-`GET /api/v1/funds/{symbol}`
+- Scale: 4
+- Rounding: `RoundingMode.HALF_UP`
 
 Example:
 
-`GET /api/v1/funds/HDFC-FLEXI`
+```text
+SIP Amount = ₹5,000
+NAV        = ₹125.75
 
-Returns fund details along with the latest stored NAV.
+Units = 5000 / 125.75
 
----
+       = 39.761431...
 
-### 3. Get All SIPs
+Final Units = 39.7614
+```
 
-`GET /api/v1/sips/user`
-
-Returns all SIP records regardless of user.
-
-> Note: This is intentionally an unpaginated collection endpoint in the current project scope.
-
----
-
-### 4. Get SIPs by User
-
-`GET /api/v1/sips/user/{userId}`
-
-Example:
-
-`GET /api/v1/sips/user/101`
-
-Returns SIPs belonging to the specified user.
+Using `BigDecimal` avoids the floating-point precision issues associated with `double` and `float` in financial calculations.
 
 ---
 
-# POST Endpoints
+## ⏰ Scheduled SIP Execution
 
-## 5. Create Fund
+The application uses Spring Scheduling to process SIP mandates.
+
+Current development configuration:
+
+```java
+@Scheduled(cron = "0 * * * * *")
+```
+
+The scheduler runs every minute for demonstration purposes.
+
+It processes only active SIPs whose `deductionDay` matches the current day of the month.
+
+### Execution Process
+
+1. Retrieve the current date.
+2. Find active SIPs due on the current day.
+3. Check whether an allocation already exists.
+4. Retrieve the NAV for the relevant fund and execution date.
+5. Calculate the units using `BigDecimal`.
+6. Round the result to four decimal places.
+7. Create and persist the `SIPAllocationRecord`.
+
+If NAV is missing or invalid, the SIP is skipped.
+
+### Idempotency
+
+The application implements idempotency at two levels.
+
+**Application Level**
+
+Before creating an allocation, the repository checks whether an allocation already exists for the same SIP and date.
+
+```java
+findBySipAndAllocationDate(sip, today)
+```
+
+If the record exists, processing is skipped.
+
+**Database Level**
+
+A unique constraint protects the same business rule:
+
+```sql
+UNIQUE(sip_id, allocation_date)
+```
+
+This provides an additional integrity guarantee against duplicate allocation records.
+
+---
+
+## 🌐 REST API Documentation
+
+All REST APIs are available under:
+
+`/api/v1`
+
+### GET Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/funds` | Retrieve all funds |
+| GET | `/api/v1/funds/{symbol}` | Retrieve fund by symbol |
+| GET | `/api/v1/sips` | Retrieve all SIPs |
+| GET | `/api/v1/sips/user/{userId}` | Retrieve SIPs by user |
+| GET | `/api/v1/nav` | Retrieve NAV records |
+| GET | `/api/v1/nav/{fundSymbol}/{navDate}` | Retrieve NAV by fund and date |
+| GET | `/api/v1/allocations` | Retrieve all allocation records |
+| GET | `/api/v1/allocations/user/{userId}` | Retrieve allocation history by user |
+
+### POST Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/funds` | Create a fund |
+| POST | `/api/v1/nav` | Create a NAV record |
+| POST | `/api/v1/sips` | Create a SIP |
+
+### Example Requests
+
+**Create Fund**
 
 `POST /api/v1/funds`
 
-Example request:
-
+```json
 {
-"symbol": "HDFC-FLEXI",
-"name": "HDFC Flexi Cap Fund",
-"category": "EQUITY",
-"active": true
+  "symbol": "ICICIPRUDENTIAL",
+  "name": "ICICI Prudential Bluechip Fund",
+  "category": "LARGE_CAP",
+  "active": true
 }
+```
 
----
-
-## 6. Create NAV
+**Create NAV**
 
 `POST /api/v1/nav`
 
-Example request:
-
+```json
 {
-"fundSymbol": "HDFC-FLEXI",
-"navDate": "2026-09-15",
-"navPrice": 247.35
+  "fundSymbol": "ICICIPRUDENTIAL",
+  "navDate": "2026-12-05",
+  "navPrice": 125.75
 }
+```
 
----
-
-## 7. Create SIP
+**Create SIP**
 
 `POST /api/v1/sips`
 
-Example request:
-
+```json
 {
-"userId": 101,
-"fundSymbol": "HDFC-FLEXI",
-"monthlyAmount": 5000,
-"deductionDay": 15
+  "userId": 102,
+  "fundSymbol": "ICICIPRUDENTIAL",
+  "monthlyAmount": 5000,
+  "deductionDay": 5
 }
+```
+
+### Swagger UI
+
+The application uses Springdoc OpenAPI for interactive API documentation.
+
+Once the application is running:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
 
 ---
 
-# ⏰ Automated SIP Processing
+## 📸 API Screenshots
 
-The application uses Spring Scheduling.
+### Swagger Overview
 
-The intended daily schedule is:
+![Swagger Overview](docs/screenshots/01-swagger-overview.png)
 
-`@Scheduled(cron = "0 0 9 * * *")`
+### GET API Responses
 
-This executes the SIP processing job every day at 9:00 AM according to the application's runtime timezone.
+**SIP List Response**
 
-The scheduler:
+![SIP List Response](docs/screenshots/02-sip-list-response.png)
 
-Find active SIP  
-↓  
-Check deduction day  
-↓  
-Check existing allocation  
-↓  
-Find today's NAV  
-↓  
-Calculate units  
-↓  
-Create allocation record  
-↓  
-Persist allocation
+**User SIPs Response**
+
+![User SIPs Response](docs/screenshots/03-user-sips-response.png)
+
+**NAV History Response**
+
+![NAV History Response](docs/screenshots/04-nav-history-response.png)
+
+**Fund NAV Response**
+
+![Fund NAV Response](docs/screenshots/05-fund-nav-response.png)
+
+**NAV Date Lookup**
+
+![NAV Date Lookup](docs/screenshots/06-nav-date-lookup.png)
+
+**Fund List Response**
+
+![Fund List Response](docs/screenshots/07-fund-list-response.png)
+
+**Fund Details Response**
+
+![Fund Details Response](docs/screenshots/08-fund-details-response.png)
+
+**Allocation History Response**
+
+![Allocation History Response](docs/screenshots/09-allocation-history-response.png)
+
+**User Allocation History**
+
+![User Allocation History](docs/screenshots/10-user-allocation-history.png)
+
+### API Schemas
+
+![API Schemas](docs/screenshots/11-api-schemas.png)
+
+### POST API Responses
+
+**Create Fund**
+
+![Create Fund Response](docs/screenshots/12-create-fund-response.png)
+
+**Create NAV**
+
+![Create NAV Response](docs/screenshots/13-create-nav-response.png)
+
+**Create SIP**
+
+![Create SIP Response](docs/screenshots/14-create-sip-response.png)
+
+### POST Request Schemas
+
+**Create Fund Schema**
+
+![Create Fund Schema](docs/screenshots/15-create-fund-schema.png)
+
+**Create NAV Schema**
+
+![Create NAV Schema](docs/screenshots/16-create-nav-schema.png)
+
+**Create SIP Schema**
+
+![Create SIP Schema](docs/screenshots/17-create-sip-schema.png)
 
 ---
 
-# ⚠️ Exception Handling
+## 🧪 Automated Testing
 
-The application uses custom runtime exceptions and centralized exception handling through:
+The application uses JUnit and Mockito for automated testing.
 
-`@RestControllerAdvice`
+Test scenarios include:
 
-Current custom exceptions include:
+- Fund creation and retrieval
+- Fund lookup and not-found scenarios
+- NAV creation
+- Duplicate NAV validation
+- SIP creation and retrieval
+- SIP retrieval by user
+- Scheduler execution
+- NAV-based unit calculation
+- Missing NAV handling
+- Duplicate allocation prevention
 
-- `FundNotFoundException`
-- `NAVAlreadyExistsException`
+### Test Results
 
-HTTP mappings:
+Latest recorded Maven test execution:
 
-Fund not found → 404 NOT FOUND
+```text
+Tests run: 15
+Failures: 0
+Errors: 0
+Skipped: 0
 
-Duplicate NAV → 409 CONFLICT
+BUILD SUCCESS
+```
+
+Run tests:
+
+```powershell
+.\mvnw.cmd clean test
+```
 
 ---
 
-# 🧪 Functional Testing
+## 📊 Performance & Scalability Testing
 
-The application was tested using functional API and database scenarios.
+Apache JMeter was used to evaluate API performance under concurrent workloads.
 
-## Fund Testing
+### Test Configurations
 
-- Create fund
-- Retrieve all funds
-- Retrieve fund by symbol
-- Invalid fund lookup
+| Configuration | Threads | Loops | Total Requests |
+|---|---:|---:|---:|
+| High Concurrency | 1000 | 100 | 100,000 |
+| High Iteration | 100 | 1000 | 100,000 |
 
-## NAV Testing
+### Selected Benchmark Results
 
-- Create valid NAV
-- Duplicate NAV for same fund/date
-- Invalid fund while creating NAV
-- NAV retrieval through fund APIs
+**GET `/api/v1/funds`**
 
-## SIP Testing
+| Metric | Result |
+|---|---:|
+| Samples | 100,000 |
+| Average | 39 ms |
+| Median | 19 ms |
+| P90 | 77 ms |
+| P95 | 143 ms |
+| P99 | 470 ms |
+| Maximum | 3074 ms |
+| Error Rate | 0% |
+| Throughput | 4987.8 req/sec |
 
-- Create SIP
-- Retrieve all SIPs
-- Retrieve SIPs by user
+**GET `/api/v1/funds/{symbol}`**
 
-## Scheduler Testing
+| Metric | Test 1 | Test 2 |
+|---|---:|---:|
+| Average | 230 ms | 16 ms |
+| Median | 205 ms | 6 ms |
+| P90 | 419 ms | 44 ms |
+| P95 | 571 ms | 70 ms |
+| P99 | 996 ms | 133 ms |
+| Maximum | 3022 ms | 416 ms |
+| Error Rate | 0% | 0% |
+| Throughput | 2673.2 req/sec | 3844.4 req/sec |
 
-- Due SIP execution
-- NAV-based unit allocation
-- Missing NAV scenario
-- Idempotent re-execution
-- SIP allocation record creation
+**GET `/api/v1/sips`**
+
+| Metric | Test 1 | Test 2 |
+|---|---:|---:|
+| Average | 197 ms | 5 ms |
+| Median | 141 ms | 4 ms |
+| P90 | 372 ms | 11 ms |
+| P95 | 499 ms | 15 ms |
+| P99 | 996 ms | 33 ms |
+| Maximum | 5264 ms | 201 ms |
+| Error Rate | 0% | 0% |
+| Throughput | 3903.2 req/sec | 6808.3 req/sec |
+
+**GET `/api/v1/sips/user/{userId}`**
+
+| Metric | Test 1 | Test 2 |
+|---|---:|---:|
+| Average | 1 ms | 4 ms |
+| Median | 1 ms | 3 ms |
+| P90 | 2 ms | 9 ms |
+| P95 | 3 ms | 14 ms |
+| P99 | 6 ms | 35 ms |
+| Maximum | 59 ms | 153 ms |
+| Error Rate | 0% | 0% |
+| Throughput | 9951.2 req/sec | 8724.5 req/sec |
+
+### Scalability Experiment — 200,004 SIP Records
+
+An additional scalability experiment evaluated the all-SIPs endpoint with approximately 200,004 SIP records.
+
+The endpoint retrieves and serializes the complete collection without pagination.
+
+Results from a 50-request test:
+
+| Metric | Result |
+|---|---:|
+| Records | ~200,004 |
+| Requests | 50 |
+| Average Response Time | 3118 ms |
+| Minimum | 2104 ms |
+| Maximum | 6164 ms |
+| Error Rate | 0% |
+| Throughput | 1.3 req/sec |
+| Average Response Size | ~30.7 MB/request |
+
+This experiment demonstrated the performance impact of retrieving and transferring large unpaginated datasets.
+
+It highlights the importance of pagination and bounded collection APIs when designing scalable backend systems.
+
+**Note:** These are historical local benchmark results, not production performance guarantees. Results depend on hardware, JVM state, database state, dataset size, and test configuration.
+
+---
+
+## 🐳 Dockerization
+
+The application and PostgreSQL database are containerized using Docker and Docker Compose.
+
+### Docker Architecture
+
+```text
+             Docker Compose
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+    Spring Boot App     PostgreSQL
+      Container          Container
+          |                 |
+       Port 8080         Port 5432
+          |                 |
+          +--------+--------+
+                   |
+             JDBC Connection
+                   |
+              Docker Volume
+              postgres_data
+```
+
+### Docker Implementation
+
+The project includes:
+
+- Multi-stage Dockerfile
+- Java 21 runtime image
+- Maven build stage
+- PostgreSQL 17 container
+- Docker Compose orchestration
+- PostgreSQL health check
+- Application startup dependency on database health
+- Environment-based database configuration
+- Persistent named volume
+- `.dockerignore`
+- `.env.example`
+
+The application connects to PostgreSQL through the Docker Compose service name:
+
+```text
+jdbc:postgresql://postgres:5432/sip_allocation
+```
+
+### Environment Configuration
+
+The project uses `.env` for local Docker Compose credentials.
 
 Example:
 
-SIP Amount = ₹5,000  
-NAV = ₹247.35  
-Units = 20.2143
+```dotenv
+POSTGRES_DB=sip_allocation
+POSTGRES_USER=sip_admin
+POSTGRES_PASSWORD=replace_with_a_strong_password
+```
+
+The actual `.env` file is excluded from Git. Only `.env.example` should be committed.
+
+### Database Persistence
+
+PostgreSQL data is stored in a named Docker volume:
+
+`postgres_data`
+
+Normal container shutdown and recreation do not delete the database.
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+**Important:** Avoid `docker compose down -v` unless you intentionally want to delete the database volume and its stored data.
 
 ---
 
-# 📊 Performance Testing
+## ▶️ Running the Project
 
-Apache JMeter was used to load-test the REST APIs.
+### Prerequisites
 
-Two primary test configurations were used.
+For Docker deployment:
 
-## Test 1 — High Concurrency
+- Git
+- Docker Desktop
 
-- Threads = 1000
-- Loops = 100
-- Total Requests = 100,000
-- Ramp-up = 10 seconds
+For local execution:
 
-## Test 2 — High Iteration
+- Java 21
+- Maven
+- PostgreSQL 17
 
-- Threads = 100
-- Loops = 1000
-- Total Requests = 100,000
-- Ramp-up = 10 seconds
+### 1. Clone Repository
 
-The tests were performed locally against the Spring Boot application and PostgreSQL database.
+```bash
+git clone https://github.com/AnuragNikumbh13/sip-allocation-engine.git
 
----
+cd sip-allocation-engine
+```
 
-# 📈 Performance Metrics
+### 2. Configure Environment
 
-The following metrics were recorded:
+Windows PowerShell:
 
-- Average Response Time
-- Median
-- P90
-- P95
-- P99
-- Minimum
-- Maximum
-- Standard Deviation
-- Error Percentage
-- Throughput
-- Received Data Rate
-- Sent Data Rate
-- Average Response Size
+```powershell
+Copy-Item .env.example .env
+```
 
-Detailed JMeter reports are available in:
+Configure your database password in `.env`.
 
-`/reports`
+### 3. Build and Start
 
----
+```bash
+docker compose up --build -d
+```
 
-# 📌 Selected Benchmark Results
+### 4. Verify Containers
 
-## GET `/api/v1/funds`
+```bash
+docker compose ps
+```
 
-One successful 100,000-request run:
+### 5. View Logs
 
-- Samples: 100,000
-- Average: 39 ms
-- Median: 19 ms
-- P90: 77 ms
-- P95: 143 ms
-- P99: 470 ms
-- Minimum: 0 ms
-- Maximum: 3074 ms
-- Error: 0.00%
-- Throughput: 4987.8 req/sec
+```bash
+docker compose logs -f app
+```
 
-These are local benchmark observations and should not be interpreted as guaranteed production capacity.
+### 6. Access Swagger
+
+http://localhost:8080/swagger-ui/index.html
+
+### 7. Stop Containers
+
+```bash
+docker compose down
+```
+
+The named PostgreSQL volume is retained.
 
 ---
 
-# GET `/api/v1/funds/{symbol}`
-
-## Test 1
-
-- Samples: 100,000
-- Average: 230 ms
-- Median: 205 ms
-- P90: 419 ms
-- P95: 571 ms
-- P99: 996 ms
-- Minimum: 0 ms
-- Maximum: 3022 ms
-- Std Dev: 192.19 ms
-- Error: 0.00%
-- Throughput: 2673.2 req/sec
-
-## Test 2
-
-- Samples: 100,000
-- Average: 16 ms
-- Median: 6 ms
-- P90: 44 ms
-- P95: 70 ms
-- P99: 133 ms
-- Minimum: 0 ms
-- Maximum: 416 ms
-- Std Dev: 26.86 ms
-- Error: 0.00%
-- Throughput: 3844.4 req/sec
-
----
-
-# GET `/api/v1/sips/user`
-
-## Test 1
-
-- Samples: 100,000
-- Average: 197 ms
-- Median: 141 ms
-- P90: 372 ms
-- P95: 499 ms
-- P99: 996 ms
-- Minimum: 0 ms
-- Maximum: 5264 ms
-- Std Dev: 197.32 ms
-- Error: 0.00%
-- Throughput: 3903.2 req/sec
-
-## Test 2
-
-- Samples: 100,000
-- Average: 5 ms
-- Median: 4 ms
-- P90: 11 ms
-- P95: 15 ms
-- P99: 33 ms
-- Minimum: 0 ms
-- Maximum: 201 ms
-- Std Dev: 7.05 ms
-- Error: 0.00%
-- Throughput: 6808.3 req/sec
-
----
-
-# GET `/api/v1/sips/user/{userId}`
-
-## Test 1
-
-- Samples: 100,000
-- Average: 1 ms
-- Median: 1 ms
-- P90: 2 ms
-- P95: 3 ms
-- P99: 6 ms
-- Minimum: 0 ms
-- Maximum: 59 ms
-- Std Dev: 1.26 ms
-- Error: 0.00%
-- Throughput: 9951.2 req/sec
-
-## Test 2
-
-- Samples: 100,000
-- Average: 4 ms
-- Median: 3 ms
-- P90: 9 ms
-- P95: 14 ms
-- P99: 35 ms
-- Minimum: 0 ms
-- Maximum: 153 ms
-- Std Dev: 6.98 ms
-- Error: 0.00%
-- Throughput: 8724.5 req/sec
-
----
-
-# ⚠️ Scalability Observation — GET All SIPs
-
-The endpoint:
-
-`GET /api/v1/sips/user`
-
-returns all SIP records regardless of user.
-
-This design behaves differently as the underlying dataset grows.
-
-When the database contained approximately:
-
-`200,004 SIP records`
-
-the endpoint had to retrieve and serialize the complete dataset for each request.
-
-A smaller 50-request test against this dataset produced:
-
-- Requests: 50
-- Average: 3118 ms
-- Minimum: 2104 ms
-- Maximum: 6164 ms
-- Error: 0%
-- Throughput: 1.3 req/sec
-- Average response size: approximately 30.7 MB/request
-
-This demonstrates a scalability limitation of an unpaginated collection endpoint when the dataset becomes large.
-
-The processing path can be represented as:
-
-200,004 DB Records  
-↓  
-Retrieve complete dataset  
-↓  
-Map records to response objects  
-↓  
-Serialize large JSON response  
-↓  
-Transfer large response  
-↓  
-Repeat for every request
-
-The observation highlights why bounded result sets and pagination are important for production-scale collection APIs.
-
----
-
-# 🧠 Engineering Observation
-
-The performance tests demonstrated that API performance depends not only on request concurrency but also on:
-
-- Dataset Size
-- Query Pattern
-- Object Mapping
-- JSON Serialization
-- Response Size
-
-An endpoint may perform well with a small dataset while degrading significantly when the same endpoint returns a much larger dataset.
-
-This was observed with the unpaginated SIP collection endpoint.
-
----
-
-# 📈 Scalability Considerations
-
-For a production-scale implementation, the following improvements would be appropriate.
-
-## 1. Pagination
-
-Instead of returning the entire collection, use bounded responses such as:
-
-`GET /api/v1/sips?page=0&size=50`
-
-or user-specific pagination.
-
----
-
-## 2. Filtering
-
-Support bounded queries using filters such as:
-
-- userId
-- fund
-- active status
-- date range
-
----
-
-## 3. Database Indexes
-
-Frequently queried columns can be indexed, for example:
-
-- user_id
-- fund_id
-- deduction_day
-- active
-
----
-
-## 4. DTO Projections
-
-Where appropriate, retrieve only the fields required by the API instead of loading unnecessary entity data.
-
----
-
-## 5. Connection Pool Tuning
-
-Database connection pool configuration should be tuned according to:
-
-- Database capacity
-- Request concurrency
-- Query execution time
-- Application instances
-
----
-
-## 6. Horizontal Scaling
-
-Multiple application instances can be deployed behind a load balancer.
-
-Scheduled SIP processing would require coordination in a multi-instance deployment so that the same SIP is not processed concurrently by multiple instances.
-
----
-
-# 🔍 Performance Testing Notes
-
-The JMeter results are local benchmark measurements.
-
-Results depend on:
-
-- Local machine hardware
-- JVM state
-- PostgreSQL state
-- Database size
-- Connection pool configuration
-- Background processes
-- JMeter configuration
-- Application state
-
-Therefore, the benchmark results should not be interpreted as guaranteed production capacity.
-
-The purpose of the performance testing was to analyze:
-
-- Latency
-- Throughput
-- Error Behavior
-- Response Size
-- Concurrency Behavior
-- Dataset-Size Impact
-- Scalability Limitations
-
----
-
-# 🧠 Design Decisions
-
-## Why Spring Boot?
-
-Spring Boot provides:
-
-- Dependency injection
-- REST API development
-- Scheduling
-- Configuration management
-- Exception handling
-- JPA/Hibernate integration
-
----
-
-## Why Spring Data JPA?
-
-Spring Data JPA reduces database-access boilerplate while allowing repository methods to express business queries.
-
-Examples:
-
-- `findBySymbol(...)`
-- `findByFundAndNavDate(...)`
-- `findByActiveTrueAndDeductionDay(...)`
-- `findBySipAndAllocationDate(...)`
-
----
-
-## Why PostgreSQL?
-
-PostgreSQL provides:
-
-- ACID transactions
-- Relational constraints
-- Decimal support
-- Indexing
-- Referential integrity
-- Production-grade relational database capabilities
-
----
-
-## Why BigDecimal?
-
-Financial calculations require deterministic decimal arithmetic.
-
-Therefore the project uses:
-
-`BigDecimal`
-
-instead of:
-
-`double`  
-`float`
-
----
-
-## Why Database-Level Idempotency?
-
-Application-level checks are useful, but the database should also enforce important business invariants.
-
-The unique constraint:
-
-`(sip_id, allocation_date)`
-
-ensures that duplicate allocation records cannot be stored for the same SIP and date.
-
----
-
-# 🛠️ Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Java 21 | Backend programming language |
-| Spring Boot 4.1.1 | Application framework |
-| Spring Web | REST API development |
+| Java 21 | Backend programming |
+| Spring Boot | Application framework |
+| Spring Web MVC | REST API development |
 | Spring Data JPA | Data access |
 | Hibernate | ORM |
-| PostgreSQL 17.10 | Relational database |
+| PostgreSQL 17 | Relational database |
 | Maven | Build and dependency management |
-| Apache JMeter | Load and performance testing |
+| JUnit | Automated testing |
+| Mockito | Mocking |
+| Springdoc OpenAPI | API documentation |
+| Docker | Containerization |
+| Docker Compose | Container orchestration |
+| Apache JMeter | Performance testing |
 | Git | Version control |
 | GitHub | Source code hosting |
 
 ---
 
-# ▶️ Running the Project
+## 🚧 Future Improvements
 
-## 1. Clone the Repository
+Potential enhancements:
 
-`git clone https://github.com/AnuragNikumbh13/sip-allocation-engine.git`
-
-`cd sip-allocation-engine`
-
-## 2. Create PostgreSQL Database
-
-`CREATE DATABASE sip_allocation;`
-
-## 3. Configure Local Database Credentials
-
-The project keeps local configuration outside version control.
-
-Example configuration:
-
-`spring.application.name=sip-allocation-engine`
-
-`spring.datasource.url=jdbc:postgresql://localhost:5432/sip_allocation`
-
-`spring.datasource.username=postgres`
-
-`spring.datasource.password=${DB_PASSWORD}`
-
-`spring.jpa.hibernate.ddl-auto=update`
-
-`spring.jpa.show-sql=true`
-
-`spring.jpa.properties.hibernate.format_sql=true`
-
-Set the database password through the local environment.
-
-The local `application.properties` file is intentionally excluded from Git using `.gitignore`.
+- Pagination and filtering
+- Authentication and authorization
+- External NAV provider integration
+- Payment gateway integration
+- Distributed scheduler coordination
+- Kafka-based event processing
+- Improved transaction management
+- Monitoring and observability
+- Database migration management using Flyway or Liquibase
+- Production deployment configuration
 
 ---
 
-## 4. Build
-
-`mvn clean install`
-
-## 5. Run
-
-`mvn spring-boot:run`
-
-Application:
-
-`http://localhost:8080`
-
----
-
-# 🔬 Example End-to-End Flow
-
-## Step 1 — Create Fund
-
-`POST /api/v1/funds`
-
-Example:
-
-{
-"symbol": "HDFC-FLEXI",
-"name": "HDFC Flexi Cap Fund",
-"category": "EQUITY",
-"active": true
-}
-
----
-
-## Step 2 — Create NAV
-
-`POST /api/v1/nav`
-
-Example:
-
-{
-"fundSymbol": "HDFC-FLEXI",
-"navDate": "2026-09-15",
-"navPrice": 247.35
-}
-
----
-
-## Step 3 — Create SIP
-
-`POST /api/v1/sips`
-
-Example:
-
-{
-"userId": 101,
-"fundSymbol": "HDFC-FLEXI",
-"monthlyAmount": 5000,
-"deductionDay": 15
-}
-
----
-
-## Step 4 — Scheduler Finds Due SIP
-
-User = 101  
-Fund = HDFC-FLEXI  
-Amount = ₹5,000  
-Deduction Day = 15
-
----
-
-## Step 5 — NAV Lookup
-
-NAV = ₹247.35
-
----
-
-## Step 6 — Unit Calculation
-
-5000 / 247.35  
-= 20.214271...
-
-Rounded to:
-
-20.2143
-
----
-
-## Step 7 — Allocation Record
-
-The system creates:
-
-`SIPAllocationRecord`
-
-containing:
-
-- SIP
-- Allocation Date
-- Amount
-- NAV
-- Units Allocated
-
----
-
-## Step 8 — Idempotency
-
-If the scheduler attempts the same SIP again for the same date:
-
-Allocation already exists  
-↓  
-Skip execution
-
-No duplicate allocation is created.
-
----
-
-# 📋 Performance Reports
-
-Detailed JMeter reports and test evidence are maintained in:
-
-`/reports`
-
-The reports contain:
-
-- HTTP Request Configuration
-- Summary Report
-- Aggregate Report
-- Performance Results
-- Test Comparison
-- Analysis
-- Final Status
-
----
-
-# 🚧 Current Scope
-
-Included:
-
-- Fund management
-- NAV management
-- SIP creation
-- SIP retrieval
-- Scheduled SIP execution
-- NAV-based unit allocation
-- BigDecimal financial calculations
-- Database-level idempotency
-- PostgreSQL persistence
-- Global exception handling
-- Functional testing
-- JMeter performance testing
-- Dataset-scale scalability analysis
-
----
-
-# ❌ Out of Scope
-
-The following are intentionally outside the current project scope:
-
-- Investor holdings
-- Detailed execution audit logs
-- Elaborate accounting ledger
-- Manual batch execution API
-- Complex transaction orchestration
-- Security/JWT/OAuth2
-- Kafka
-- External NAV provider
-- Payment gateway
-- Bank debit integration
-- Microservices
-- Recommendation engine
-- Live/intraday NAV
-- External mutual fund catalog API
-
----
-
-# 🔮 Future Improvements
-
-Potential enhancements include:
-
-1. Pagination and bounded collection APIs
-2. Authentication and authorization
-3. External NAV integration
-4. Payment integration
-5. Distributed scheduler coordination
-6. Event-driven processing
-7. Improved transaction management
-8. Monitoring and observability
-9. API filtering and pagination
-10. Production-grade deployment configuration
-
-Possible observability stack:
-
-Spring Boot Actuator  
-↓  
-Micrometer  
-↓  
-Prometheus  
-↓  
-Grafana
-
----
-
-# 💡 Project Highlights
-
-This project demonstrates practical backend engineering concepts relevant to FinTech systems:
-
-- Java
-- Spring Boot
-- REST APIs
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- BigDecimal
-- Financial Calculations
-- Database Constraints
-- Idempotency
-- Scheduled Processing
-- Exception Handling
-- DTO-based APIs
-- Load Testing
-- Performance Analysis
-- Scalability Analysis
-
-A key engineering observation from the project was:
-
-> A system can perform well on a small dataset while still having scalability limitations when data volume and response size increase.
-
-The JMeter testing helped identify this behavior instead of evaluating the system only under small-dataset conditions.
-
----
-
-# 📊 Final System Flow
-
-Fund
-↓
-NAV
-↓
-Investor SIP
-↓
-Scheduler
-↓
-Due SIPs
-↓
-Today's NAV
-↓
-Amount / NAV
-↓
-BigDecimal Calculation
-↓
-Idempotency Check
-↓
-Allocation Record
-↓
-PostgreSQL
-
----
-
-# 👨‍💻 Author
+## 👨‍💻 Author
 
 **Anurag Nikumbh**
 
 Java Backend Developer | Spring Boot | FinTech
 
-GitHub:
-
-https://github.com/AnuragNikumbh13
+- GitHub: [AnuragNikumbh13](https://github.com/AnuragNikumbh13)
+- Project: [SIP Allocation Engine](https://github.com/AnuragNikumbh13/sip-allocation-engine)
 
 ---
 
-# ⭐ Project Objective
-
-The primary objective of this project is to demonstrate the design and implementation of a practical Java/Spring Boot backend system with real-world FinTech characteristics such as:
-
-- Financial Precision
-- Scheduled Processing
-- Database Integrity
-- Idempotency
-- REST API Design
-- Relational Data Modeling
-- Performance Testing
-- Scalability Analysis
-
-The project is intentionally focused on a manageable backend scope while providing a foundation that could later evolve toward authentication, external NAV integration, payment processing, distributed scheduling, event-driven architecture, observability, and production-scale optimization.
+⭐ If you find this project interesting, feel free to explore the repository!
