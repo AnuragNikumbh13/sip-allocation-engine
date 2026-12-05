@@ -34,11 +34,10 @@ build/
 
 ### Local configuration / secrets ###
 .env
-src/main/resources/application-local.properties
-
+/src/main/resources/application.properties
+/src/main/resources/application-local.properties
 
 ### Docker / Environment secrets ###
-.env
 .env.*
 !.env.example
 
