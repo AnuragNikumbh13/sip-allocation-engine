@@ -12,6 +12,8 @@ import sip_allocation_engine.repository.FundNAVRepository;
 import sip_allocation_engine.repository.FundRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class NAVService {
@@ -61,4 +63,59 @@ public class NAVService {
                 savedNAV.getNavPrice()
         );
     }
+
+    // Get all NAV records
+    public List<NAVResponseDTO> getAllNAVs() {
+        return fundNAVRepository.findAllByOrderByNavDateAsc()
+                .stream()
+                .map(nav -> new NAVResponseDTO(
+                        nav.getId(),
+                        nav.getFund().getSymbol(),
+                        nav.getNavDate(),
+                        nav.getNavPrice()
+                ))
+                .toList();
+    }
+
+    // Get NAV history for a particular fund
+    public List<NAVResponseDTO> getNAVsByFund(String fundSymbol) {
+
+        Fund fund = fundRepository.findBySymbol(fundSymbol)
+                .orElseThrow(() ->
+                        new FundNotFoundException("Fund not available"));
+
+        return fundNAVRepository
+                .findByFund_SymbolOrderByNavDateAsc(fund.getSymbol())
+                .stream()
+                .map(nav -> new NAVResponseDTO(
+                        nav.getId(),
+                        nav.getFund().getSymbol(),
+                        nav.getNavDate(),
+                        nav.getNavPrice()
+                ))
+                .toList();
+    }
+
+    // Get NAV for a particular fund on a particular date
+    public NAVResponseDTO getNAVByFundAndDate(
+            String fundSymbol,
+            LocalDate navDate
+    ) {
+        Fund fund = fundRepository.findBySymbol(fundSymbol)
+                .orElseThrow(() ->
+                        new FundNotFoundException("Fund not available"));
+
+        FundNAV nav = fundNAVRepository
+                .findByFund_SymbolAndNavDate(fund.getSymbol(), navDate)
+                .orElseThrow(() ->
+                        new RuntimeException("NAV not found for the given fund and date"));
+
+        return new NAVResponseDTO(
+                nav.getId(),
+                nav.getFund().getSymbol(),
+                nav.getNavDate(),
+                nav.getNavPrice()
+        );
+    }
+
 }
