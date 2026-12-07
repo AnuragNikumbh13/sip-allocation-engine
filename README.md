@@ -8,7 +8,7 @@ The project demonstrates backend engineering concepts relevant to FinTech system
 ## 🔗 Project Links
 
 ### 🌐 Live Deployment
-- **Live Swagger UI:** [Explore & Test APIs](https://sip-allocation-engine.onrender.com/swagger-ui/index.html)
+- **Live Swagger UI:** [Explore & Test APIs](https://sip-allocation-engine.onrender.com/swagger-ui/index.html):-https://sip-allocation-engine.onrender.com/swagger-ui/index.html
   > **Note:** The live application may take 1–2 minutes to respond on the first request, as the Render free-tier instance may need time to spin up after inactivity.
 - **Live OpenAPI JSON:** [View API Specification](https://sip-allocation-engine.onrender.com/v3/api-docs)
 - **GitHub Repository:** [SIP Allocation Engine](https://github.com/AnuragNikumbh13/sip-allocation-engine)
