@@ -1,5 +1,6 @@
 package sip_allocation_engine.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import sip_allocation_engine.dto.CreateSIPRequestDTO;
 import sip_allocation_engine.dto.SIPResponseDTO;
@@ -18,7 +19,8 @@ public class SIPController {
     }
 
     @PostMapping
-    public SIPResponseDTO CreateSip(@RequestBody CreateSIPRequestDTO request){
+    public SIPResponseDTO CreateSip(
+            @Valid @RequestBody CreateSIPRequestDTO request){
         return investorSIPService.CreateSip(request);
     }
 

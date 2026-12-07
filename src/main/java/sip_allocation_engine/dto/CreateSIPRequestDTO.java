@@ -1,14 +1,26 @@
 package sip_allocation_engine.dto;
 
 import sip_allocation_engine.entity.Fund;
-
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.math.BigDecimal;
 
 public class CreateSIPRequestDTO {
 
+    @NotNull(message = "User ID is required")
+    @Positive(message = "User ID must be positive")
     private Long userId;
+
+    @NotBlank(message = "Fund symbol cannot be blank")
     private String fundSymbol;
+
+    @NotNull(message = "Monthly amount is required")
+    @DecimalMin(value = "0.0", inclusive = false,
+            message = "Monthly amount must be greater than zero")
     private BigDecimal monthlyAmount;
+
+    @Min(value = 1, message = "Deduction day must be at least 1")
+    @Max(value = 31, message = "Deduction day cannot exceed 31")
     private int deductionDay;
 
     public CreateSIPRequestDTO() {
