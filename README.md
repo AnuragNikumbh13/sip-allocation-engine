@@ -5,10 +5,18 @@ A Spring Boot backend system that manages mutual funds, daily NAV records, inves
 The project demonstrates backend engineering concepts relevant to FinTech systems, including financial calculations, scheduled processing, database integrity, REST API development, automated testing, containerization, and performance analysis.
 
 
-
 ## 🔗 Project Links
 
+### 🌐 Live Deployment
 - **GitHub Repository:** [SIP Allocation Engine](https://github.com/AnuragNikumbh13/sip-allocation-engine)
+- **Live Swagger UI:** [Explore & Test APIs](https://sip-allocation-engine.onrender.com/swagger-ui/index.html)
+- **Live OpenAPI JSON:** [View API Specification](https://sip-allocation-engine.onrender.com/v3/api-docs)
+
+---
+
+### 🐳 Local / Docker Deployment
+The following URLs are accessible when the application is running locally or through Docker with port `8080` exposed.
+
 - **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
 - **OpenAPI JSON:** `http://localhost:8080/v3/api-docs`
 
