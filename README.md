@@ -113,9 +113,7 @@ The application follows a layered Spring Boot architecture.
 
 The system calculates mutual fund units using:
 
-\[
-\text{Units Allocated} = \frac{\text{SIP Amount}}{\text{NAV}}
-\]
+$$ \text{Units Allocated} = \frac{\text{SIP Amount}}{\text{NAV}} $$
 
 Financial calculations use Java `BigDecimal` to maintain precision.
 
